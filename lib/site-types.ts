@@ -2,6 +2,15 @@ export type SiteType = "restaurant" | "cafe" | "bar" | "coffee_shop" | "pizzeria
 export type SiteStatus = "draft" | "published";
 export type BlockKey = "hero" | "about" | "menu" | "gallery" | "hours_map" | "contacts" | "booking";
 
+export const siteTypeLabels: Record<SiteType, string> = {
+  restaurant: "Ресторан",
+  cafe: "Кафе",
+  bar: "Бар",
+  coffee_shop: "Кофейня",
+  pizzeria: "Пиццерия",
+  bakery: "Пекарня",
+};
+
 export type MenuItemView = {
   id: string;
   title: string;

@@ -1,7 +1,10 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { EditorShell } from "@/components/editor/editor-shell";
-import { sampleSite } from "@/lib/sample-data";
+import { auth } from "@/lib/auth";
+import { loadEditorSite } from "@/lib/sites";
+
+export const dynamic = "force-dynamic";
 
 type EditorPageProps = {
   params: {
@@ -9,10 +12,18 @@ type EditorPageProps = {
   };
 };
 
-export default function EditorPage({ params }: EditorPageProps) {
-  if (params.siteId !== sampleSite.id) {
+export default async function EditorPage({ params }: EditorPageProps) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect(`/login?callbackUrl=/sites/${params.siteId}/editor`);
+  }
+
+  const site = await loadEditorSite(params.siteId, session.user.id);
+
+  if (!site) {
     notFound();
   }
 
-  return <EditorShell site={sampleSite} />;
+  return <EditorShell site={site} />;
 }

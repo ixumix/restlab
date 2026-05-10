@@ -1,8 +1,7 @@
-import Link from "next/link";
+import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
+import { RegisterForm } from "@/components/auth/register-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 
 export default function RegisterPage() {
   return (
@@ -10,21 +9,12 @@ export default function RegisterPage() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Создать аккаунт</CardTitle>
-          <CardDescription>Email/password достаточно для первого MVP.</CardDescription>
+          <CardDescription>Email и пароль — этого достаточно, чтобы запустить первый сайт.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <label className="text-sm font-medium">Email</label>
-            <Input type="email" placeholder="owner@example.com" />
-          </div>
-          <div>
-            <label className="text-sm font-medium">Пароль</label>
-            <Input type="password" placeholder="Минимум 8 символов" />
-          </div>
-          <Button className="w-full">Зарегистрироваться</Button>
-          <p className="text-center text-sm text-muted-foreground">
-            Уже есть аккаунт? <Link className="font-medium text-foreground" href="/login">Войти</Link>
-          </p>
+        <CardContent>
+          <Suspense fallback={null}>
+            <RegisterForm />
+          </Suspense>
         </CardContent>
       </Card>
     </main>
