@@ -18,7 +18,20 @@ const config: Config = {
         card: "hsl(var(--card))",
         "card-foreground": "hsl(var(--card-foreground))",
         primary: "hsl(var(--primary))",
-        "primary-foreground": "hsl(var(--primary-foreground))"
+        "primary-foreground": "hsl(var(--primary-foreground))",
+        brand: {
+          violet: "#5b46f0",
+          "violet-soft": "#7a68f4",
+          ink: "#0a0a0b",
+          paper: "#f4f1ec"
+        }
+      },
+      letterSpacing: {
+        pill: "0.22em",
+        editorial: "-0.02em"
+      },
+      gridTemplateColumns: {
+        footer: "1.6fr 1fr 1fr 1fr"
       },
       borderRadius: {
         xl: "1rem",
