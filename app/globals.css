@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 36 33% 97%;
+  --foreground: 24 23% 12%;
+  --muted: 34 24% 90%;
+  --muted-foreground: 25 9% 40%;
+  --card: 0 0% 100%;
+  --card-foreground: 24 23% 12%;
+  --border: 30 18% 82%;
+  --primary: 24 42% 28%;
+  --primary-foreground: 35 55% 96%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}

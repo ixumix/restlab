@@ -12,6 +12,72 @@ RestLab — веб-сервис-конструктор сайтов для ре�
 - Публикация через wildcard subdomain и ISR/revalidation.
 - Русский интерфейс и контент; мультиязычность вне MVP.
 
+## Implementation status and remaining MVP backlog
+
+### Уже сделано в PR #1
+
+- Создан single app scaffold на Next.js 14 App Router, TypeScript, Tailwind CSS, Prisma, Zustand и dnd-kit.
+- Добавлены базовые routes: landing, login, register, dashboard, onboarding wizard, editor, settings, public renderer `/s/[slug]`.
+- Добавлена Prisma schema для MVP-моделей: User, Site, SiteContent, MenuCategory, MenuItem, Booking, MediaAsset и enums.
+- Добавлен demo public site `Кафе Берёза` с Hero, About, Menu, Gallery placeholders и Hours/Map.
+- Добавлен middleware для wildcard subdomain rewrite: `slug.ourdomain.com` -> `/s/[slug]`.
+- Добавлены API skeletons для создания сайта, сохранения content block и public booking submit.
+- Добавлены SEO foundations: metadata, JSON-LD, `robots.txt`, `sitemap.xml`.
+- Локально пройдены `npm run prisma:generate`, `npm run lint`, `npm run typecheck`, `npm run build`.
+- Browser smoke test прошёл для landing -> onboarding -> editor -> public page -> not-found.
+
+### Что осталось до полноценного MVP
+
+1. Auth и users:
+   - Подключить NextAuth Credentials.
+   - Реализовать регистрацию, login, logout, session guards.
+   - Добавить password hashing через bcrypt/argon2.
+2. Database persistence:
+   - Подключить реальный PostgreSQL `DATABASE_URL`.
+   - Добавить migrations и seed/demo data.
+   - Перевести dashboard, wizard, editor, settings и bookings с static data на Prisma queries.
+3. Dashboard и onboarding:
+   - Создавать Site в БД из wizard.
+   - Проверять уникальность slug.
+   - Делать initial content blocks по выбранному template.
+4. Visual editor:
+   - Реализовать реальные формы для всех блоков: Hero, About, Menu, Gallery, Hours/Map, Contacts, Booking.
+   - Сохранять изменения в `SiteContent`.
+   - Добавить autosave/dirty-state на уровне server persistence.
+   - Добавить validation и warnings перед publish.
+5. Menu management:
+   - CRUD категорий и блюд.
+   - dnd-kit reorder категорий и позиций.
+   - CSV import оставить optional, если не успеваем.
+6. Media pipeline:
+   - Signed uploads в R2/MinIO.
+   - Resize и WebP conversion.
+   - Media library и привязка media assets к блокам/блюдам.
+7. Booking flow:
+   - Public booking form с validation.
+   - Сохранение Booking в БД.
+   - Email notification владельцу.
+   - Rate limit, spam protection и consent checkbox.
+8. Publish и public rendering:
+   - Реальный `draft`/`published` workflow.
+   - `publishedAt`, `status`, preview для draft.
+   - ISR `revalidatePath` после save/publish.
+   - Production check wildcard DNS + Vercel host routing.
+9. SEO и launch readiness:
+   - SEO settings per site: title, description, OG image.
+   - Dynamic sitemap только для published sites.
+   - Canonical URLs под subdomain.
+   - Lighthouse, responsive QA 320px-1920px.
+10. Production operations:
+    - Vercel project, managed Postgres, R2 bucket, email provider.
+    - Sentry/logging/uptime checks.
+    - Backups, privacy policy, terms, cookie/personal-data consent.
+11. CI/testing:
+    - GitHub Actions или другой CI для lint/typecheck/build.
+    - Unit tests для validators/slug/template resolver.
+    - Integration tests для API routes.
+    - E2E happy path: register -> create site -> edit -> publish -> submit booking.
+
 ## Вне MVP
 
 - Онлайн-оплата и доставка.
@@ -1364,13 +1430,13 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
 # Implementation order summary
 
-1. Scaffold Next.js app with TypeScript, Tailwind, shadcn/ui, Prisma.
-2. Add auth and dashboard.
-3. Add site wizard and template registry.
-4. Add public renderer and middleware.
-5. Add editor with fixed blocks.
-6. Add menu CRUD and dnd-kit sorting.
-7. Add media upload pipeline.
-8. Add booking form and email notifications.
-9. Add SEO and publish/revalidation.
-10. Run QA, polish responsive UI, prepare launch.
+1. Scaffold Next.js app with TypeScript, Tailwind, shadcn/ui, Prisma — done in PR #1.
+2. Add auth and database-backed dashboard — next.
+3. Add site wizard persistence and template registry — next.
+4. Add public renderer and middleware — scaffold done; DB-backed rendering and production wildcard DNS remain.
+5. Add editor with fixed blocks — scaffold done; real block forms and persistence remain.
+6. Add menu CRUD and dnd-kit sorting — remaining.
+7. Add media upload pipeline — remaining.
+8. Add booking form and email notifications — remaining.
+9. Add SEO settings and publish/revalidation — partially scaffolded; real per-site settings remain.
+10. Run QA, polish responsive UI, add CI and prepare launch — remaining.
