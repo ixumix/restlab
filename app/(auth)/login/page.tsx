@@ -1,8 +1,7 @@
-import Link from "next/link";
+import { Suspense } from "react";
 
-import { Button } from "@/components/ui/button";
+import { LoginForm } from "@/components/auth/login-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 
 export default function LoginPage() {
   return (
@@ -12,19 +11,10 @@ export default function LoginPage() {
           <CardTitle>Вход</CardTitle>
           <CardDescription>Введите email и пароль владельца заведения.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <label className="text-sm font-medium">Email</label>
-            <Input type="email" placeholder="owner@example.com" />
-          </div>
-          <div>
-            <label className="text-sm font-medium">Пароль</label>
-            <Input type="password" placeholder="••••••••" />
-          </div>
-          <Button className="w-full">Войти</Button>
-          <p className="text-center text-sm text-muted-foreground">
-            Нет аккаунта? <Link className="font-medium text-foreground" href="/register">Зарегистрироваться</Link>
-          </p>
+        <CardContent>
+          <Suspense fallback={null}>
+            <LoginForm />
+          </Suspense>
         </CardContent>
       </Card>
     </main>
