@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { ROOT_DOMAIN } from "@/lib/root-domain";
 import type { SiteType } from "@/lib/site-types";
 import { normalizeSlug } from "@/lib/slug";
 import { siteTypes, templates } from "@/lib/templates";
@@ -178,7 +179,7 @@ export function NewSiteWizard() {
               maxLength={60}
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              {normalizedSlug ? `${normalizedSlug}.ourdomain.com` : "латиница, цифры, дефис"}
+              {normalizedSlug ? `${normalizedSlug}.${ROOT_DOMAIN}` : "латиница, цифры, дефис"}
             </p>
           </div>
           {error ? (

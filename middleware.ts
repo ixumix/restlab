@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 
-const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "ourdomain.com";
+import { ROOT_DOMAIN } from "@/lib/root-domain";
 const ADMIN_HOSTS = new Set([`app.${ROOT_DOMAIN}`, `admin.${ROOT_DOMAIN}`]);
 const PROTECTED_PREFIXES = ["/dashboard", "/sites"];
 

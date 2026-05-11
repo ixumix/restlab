@@ -2,8 +2,14 @@ import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import type {
+  AboutBlockData,
+  BookingBlockData,
+  ContactsBlockData,
+  HeroBlockData,
+  HoursMapBlockData,
   MenuCategoryView,
   PublicSiteView,
+  SeoBlockData,
   SiteStatus,
   SiteType,
 } from "@/lib/site-types";
@@ -22,9 +28,9 @@ function pickString(record: JsonRecord, key: string, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
 }
 
-function pickOptionalString(record: JsonRecord, key: string): string | undefined {
+function pickBoolean(record: JsonRecord, key: string, fallback: boolean): boolean {
   const value = record[key];
-  return typeof value === "string" && value.length > 0 ? value : undefined;
+  return typeof value === "boolean" ? value : fallback;
 }
 
 function pickStringArray(record: JsonRecord, key: string): string[] {
@@ -35,23 +41,88 @@ function pickStringArray(record: JsonRecord, key: string): string[] {
   return value.filter((entry): entry is string => typeof entry === "string");
 }
 
-const defaultHero = {
+const defaultHero: HeroBlockData = {
   title: "Название заведения",
   subtitle: "Короткий слоган: какие гости, какая кухня, чем мы отличаемся.",
   ctaLabel: "Забронировать стол",
 };
 
-const defaultAbout = {
+const defaultAbout: AboutBlockData = {
   title: "Несколько слов о нас",
   text: "Расскажите гостям, чем уникально ваше заведение, какая атмосфера и кухня.",
 };
 
-const defaultContacts = {
+const defaultContacts: ContactsBlockData = {
   phone: "",
   address: "",
+  instagram: "",
+  telegram: "",
+  whatsapp: "",
 };
 
-const defaultHours: string[] = ["Пн–Вс 09:00–22:00"];
+const defaultHoursMap: HoursMapBlockData = {
+  lines: ["Пн–Вс 09:00–22:00"],
+  mapEmbedUrl: "",
+};
+
+const defaultSeo: SeoBlockData = {
+  title: "",
+  description: "",
+  ogImageUrl: "",
+};
+
+const defaultBooking: BookingBlockData = {
+  enabled: true,
+  successMessage: "Спасибо! Мы свяжемся с вами в ближайшее время.",
+};
+
+function buildHero(record: JsonRecord): HeroBlockData {
+  return {
+    title: pickString(record, "title", defaultHero.title),
+    subtitle: pickString(record, "subtitle", defaultHero.subtitle),
+    ctaLabel: pickString(record, "ctaLabel", defaultHero.ctaLabel),
+  };
+}
+
+function buildAbout(record: JsonRecord): AboutBlockData {
+  return {
+    title: pickString(record, "title", defaultAbout.title),
+    text: pickString(record, "text", defaultAbout.text),
+  };
+}
+
+function buildContacts(record: JsonRecord): ContactsBlockData {
+  return {
+    phone: pickString(record, "phone", defaultContacts.phone),
+    address: pickString(record, "address", defaultContacts.address),
+    instagram: pickString(record, "instagram", defaultContacts.instagram),
+    telegram: pickString(record, "telegram", defaultContacts.telegram),
+    whatsapp: pickString(record, "whatsapp", defaultContacts.whatsapp),
+  };
+}
+
+function buildHoursMap(record: JsonRecord): HoursMapBlockData {
+  const lines = pickStringArray(record, "lines");
+  return {
+    lines: lines.length > 0 ? lines : [...defaultHoursMap.lines],
+    mapEmbedUrl: pickString(record, "mapEmbedUrl", defaultHoursMap.mapEmbedUrl),
+  };
+}
+
+function buildSeo(record: JsonRecord): SeoBlockData {
+  return {
+    title: pickString(record, "title", defaultSeo.title),
+    description: pickString(record, "description", defaultSeo.description),
+    ogImageUrl: pickString(record, "ogImageUrl", defaultSeo.ogImageUrl),
+  };
+}
+
+function buildBooking(record: JsonRecord): BookingBlockData {
+  return {
+    enabled: pickBoolean(record, "enabled", defaultBooking.enabled),
+    successMessage: pickString(record, "successMessage", defaultBooking.successMessage),
+  };
+}
 
 function buildSiteView(input: {
   id: string;
@@ -78,12 +149,12 @@ function buildSiteView(input: {
     blocks.set(block.blockKey, asJsonRecord(block.data));
   }
 
-  const heroData = blocks.get("hero") ?? {};
-  const aboutData = blocks.get("about") ?? {};
-  const contactsData = blocks.get("contacts") ?? {};
-  const hoursData = blocks.get("hours_map") ?? {};
-
-  const heroTitle = pickString(heroData, "title", defaultHero.title);
+  const hero = buildHero(blocks.get("hero") ?? {});
+  const about = buildAbout(blocks.get("about") ?? {});
+  const contacts = buildContacts(blocks.get("contacts") ?? {});
+  const hoursMap = buildHoursMap(blocks.get("hours_map") ?? {});
+  const seo = buildSeo(blocks.get("seo") ?? {});
+  const booking = buildBooking(blocks.get("booking") ?? {});
 
   const menu: MenuCategoryView[] = input.menuCategories.map((category) => ({
     id: category.id,
@@ -101,31 +172,17 @@ function buildSiteView(input: {
   return {
     id: input.id,
     slug: input.slug,
-    title: heroTitle,
+    title: hero.title,
     type: input.type,
     status: input.status,
     templateId: input.templateId,
-    hero: {
-      title: heroTitle,
-      subtitle: pickString(heroData, "subtitle", defaultHero.subtitle),
-      ctaLabel: pickString(heroData, "ctaLabel", defaultHero.ctaLabel),
-    },
-    about: {
-      title: pickString(aboutData, "title", defaultAbout.title),
-      text: pickString(aboutData, "text", defaultAbout.text),
-    },
+    hero,
+    about,
     menu,
-    contacts: {
-      phone: pickString(contactsData, "phone", defaultContacts.phone),
-      address: pickString(contactsData, "address", defaultContacts.address),
-      instagram: pickOptionalString(contactsData, "instagram"),
-      telegram: pickOptionalString(contactsData, "telegram"),
-      whatsapp: pickOptionalString(contactsData, "whatsapp"),
-    },
-    hours: (() => {
-      const list = pickStringArray(hoursData, "lines");
-      return list.length > 0 ? list : defaultHours;
-    })(),
+    contacts,
+    hoursMap,
+    seo,
+    booking,
   };
 }
 

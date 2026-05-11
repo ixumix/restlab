@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { publicHost } from "@/lib/root-domain";
 import { siteTypeLabels } from "@/lib/site-types";
 
 export const dynamic = "force-dynamic";
@@ -85,7 +86,7 @@ export default async function DashboardPage() {
                   <div>
                     <CardTitle>{site.title}</CardTitle>
                     <CardDescription>
-                      {site.slug}.ourdomain.com · {siteTypeLabels[site.type]}
+                      {publicHost(site.slug)} · {siteTypeLabels[site.type]}
                     </CardDescription>
                   </div>
                   <Badge>{site.status === "published" ? "опубликован" : "черновик"}</Badge>
