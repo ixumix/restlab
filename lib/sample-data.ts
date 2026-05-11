@@ -61,7 +61,19 @@ export const sampleSite: PublicSiteView = {
     telegram: "https://t.me",
     whatsapp: "https://wa.me/79990000000"
   },
-  hours: ["Пн–Пт 08:00–22:00", "Сб–Вс 09:00–23:00"]
+  hoursMap: {
+    lines: ["Пн–Пт 08:00–22:00", "Сб–Вс 09:00–23:00"],
+    mapEmbedUrl: ""
+  },
+  seo: {
+    title: "Кафе Берёза — официальный сайт",
+    description: "Завтраки, кофе и домашняя выпечка рядом с домом",
+    ogImageUrl: ""
+  },
+  booking: {
+    enabled: true,
+    successMessage: "Спасибо! Мы свяжемся с вами в ближайшее время."
+  }
 };
 
 export const dashboardSites = [
