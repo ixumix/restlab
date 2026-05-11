@@ -1,18 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { env } from "@/lib/env";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { renderTemplate } from "@/features/public-site/render-template";
+import { EditorShell } from "@/features/editor/editor-shell";
+import { EditorHydrator } from "@/features/editor/editor-hydrator";
+import type { EditorBlock } from "@/features/editor/store";
 
 type EditorPageProps = { params: { siteId: string } };
 
@@ -32,31 +25,18 @@ export default async function EditorPage({ params }: EditorPageProps) {
   });
   if (!site) notFound();
 
-  return (
-    <section className="mx-auto w-full max-w-6xl space-y-6">
-      <Card>
-        <CardHeader className="flex flex-row items-start justify-between">
-          <div>
-            <CardTitle>{site.name}</CardTitle>
-            <CardDescription>
-              {site.slug}.{env.NEXT_PUBLIC_ROOT_DOMAIN} · {site.status}
-            </CardDescription>
-          </div>
-          <Button asChild variant="outline">
-            <Link href="/dashboard">В dashboard</Link>
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Полноценный визуальный редактор будет в Sprint 3. Ниже — live preview
-            сайта из текущих блоков и шаблона.
-          </p>
-        </CardContent>
-      </Card>
+  const initialBlocks: EditorBlock[] = site.contentBlocks.map((b) => ({
+    id: b.id,
+    blockKey: b.blockKey,
+    enabled: b.enabled,
+    sortOrder: b.sortOrder,
+    data: (b.data ?? {}) as Record<string, unknown>,
+  }));
 
-      <div className="overflow-hidden rounded-xl border">
-        {renderTemplate(site)}
-      </div>
-    </section>
+  return (
+    <>
+      <EditorHydrator siteId={site.id} blocks={initialBlocks} />
+      <EditorShell site={site} rootDomain={env.NEXT_PUBLIC_ROOT_DOMAIN} />
+    </>
   );
 }
